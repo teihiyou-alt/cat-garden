@@ -70,21 +70,21 @@ async function start(){
   const fromHome=phase==="intro";
   if(phase==="success")bank+=pairs*10;else bank=0;
   version++;phase="dealing";clearInterval(tick);stopFX();board=Rules.fresh();pairs=0;selected=null;busy=false;score();paint();
+  $("intro").hidden=true;$("result").hidden=true;$("play").hidden=false;$("play").inert=false;
+  $("message").textContent="点选两只同品种的猫";$("time").textContent="03:00";$("time").classList.remove("low");
   startRoundMusic();
   if(fromHome){
     const tip=$("rulesTip");
-    $("intro").inert=true;
+    $("tiles").inert=true;$("tools").inert=true;
     tip.hidden=false;tip.focus();
     await new Promise(resolve=>setTimeout(resolve,3000));
-    await tip.animate([{opacity:1},{opacity:0}],{
+    if(typeof tip.animate==="function")await tip.animate([{opacity:1},{opacity:0}],{
       duration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:320,
       easing:"ease-out"
     }).finished;
     tip.hidden=true;
-    $("intro").inert=false;
+    $("tiles").inert=false;$("tools").inert=false;
   }
-  $("intro").hidden=true;$("result").hidden=true;$("play").hidden=false;$("play").inert=false;
-  $("message").textContent="点选两只同品种的猫";$("time").textContent="03:00";$("time").classList.remove("low");
   requestAnimationFrame(()=>requestAnimationFrame(()=>{endAt=performance.now()+180000;phase="play";tick=setInterval(()=>{if(phase==="play" && !timeLeft())finish(false);},100);nodes[0].focus({preventScroll:true});}));
 }
 for(let i=0;i<48;i++){const btn=document.createElement("button");btn.className="tile";const img=new Image();img.alt="";img.draggable=false;btn.append(img);btn.onclick=()=>select(i);$("tiles").append(btn);nodes.push(btn);}
