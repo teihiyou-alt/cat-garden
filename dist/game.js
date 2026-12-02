@@ -65,12 +65,26 @@ function finish(win){
   const remaining=win&&soundOn?Math.max(0,(sounds["cat"+lastCat].duration||.85)-sounds["cat"+lastCat].currentTime):0;
   setTimeout(()=>{if(version===token)fx(win?"win":"lose");},remaining*1000);
 }
-function start(){
+async function start(){
   if(!["intro","success","failure"].includes(phase))return;
+  const fromHome=phase==="intro";
   if(phase==="success")bank+=pairs*10;else bank=0;
   version++;phase="dealing";clearInterval(tick);stopFX();board=Rules.fresh();pairs=0;selected=null;busy=false;score();paint();
+  startRoundMusic();
+  if(fromHome){
+    const tip=$("rulesTip");
+    $("intro").inert=true;
+    tip.hidden=false;tip.focus();
+    await new Promise(resolve=>setTimeout(resolve,3000));
+    await tip.animate([{opacity:1},{opacity:0}],{
+      duration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:320,
+      easing:"ease-out"
+    }).finished;
+    tip.hidden=true;
+    $("intro").inert=false;
+  }
   $("intro").hidden=true;$("result").hidden=true;$("play").hidden=false;$("play").inert=false;
-  $("message").textContent="点选两只同品种的猫";$("time").textContent="03:00";$("time").classList.remove("low");startRoundMusic();
+  $("message").textContent="点选两只同品种的猫";$("time").textContent="03:00";$("time").classList.remove("low");
   requestAnimationFrame(()=>requestAnimationFrame(()=>{endAt=performance.now()+180000;phase="play";tick=setInterval(()=>{if(phase==="play" && !timeLeft())finish(false);},100);nodes[0].focus({preventScroll:true});}));
 }
 for(let i=0;i<48;i++){const btn=document.createElement("button");btn.className="tile";const img=new Image();img.alt="";img.draggable=false;btn.append(img);btn.onclick=()=>select(i);$("tiles").append(btn);nodes.push(btn);}
@@ -78,5 +92,13 @@ $("hint").onclick=()=>{if(!ready())return;mark(null);resetHints();const pair=Rul
 $("shuffle").onclick=()=>{if(!ready())return;mark(null);Rules.redeal(board);paint();$("message").textContent="已重新排列猫牌";};
 $("music").onclick=()=>{musicOn=!musicOn;$("music").setAttribute("aria-pressed",String(musicOn));if(musicOn)play(bgm);else bgm.pause();};
 $("sound").onclick=()=>{soundOn=!soundOn;$("sound").setAttribute("aria-pressed",String(soundOn));if(!soundOn)stopFX();else fx("bubble");};
+function returnHome(){
+  if(phase!=="success" && phase!=="failure")return;
+  version++;phase="intro";clearInterval(tick);
+  stopFX();bgm.pause();
+  $("result").hidden=true;$("play").hidden=true;$("intro").hidden=false;
+  $("start").focus();
+}
+$("home").onclick=returnHome;
 $("again").onclick=start;$("start").onclick=start;
 Promise.all(breeds.map(id=>new Promise(resolve=>{const img=new Image();img.onload=resolve;img.onerror=resolve;img.src="assets/"+id+".png";}))).then(()=>{$("start").disabled=false;$("start").firstChild.textContent="开始游戏";});
