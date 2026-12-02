@@ -3,7 +3,8 @@ const $=id=>document.getElementById(id);
 const breeds=["british","american","siamese","ragdoll","maine","persian","fold","bengal","sphynx","bobtail"];
 const names=["英国短毛猫","美国短毛猫","暹罗猫","布偶猫","缅因猫","波斯猫","苏格兰折耳猫","孟加拉猫","斯芬克斯猫","日本短尾猫"];
 const bgm=new Audio();bgm.volume=.36;bgm.loop=true;
-const sounds=Object.fromEntries(["bubble","win","lose","cat0","cat1","cat2","cat3"].map(k=>[k,new Audio("assets/"+k+".wav")]));
+const catSounds=["cat0","cat1","cat2","cat3","cat4","cat5"];
+const sounds=Object.fromEntries(["bubble","win","lose",...catSounds].map(k=>[k,new Audio("assets/"+k+".wav")]));
 let musicOn=true,soundOn=true,lastCat=-1,board=[],selected=null,pairs=0,bank=0,endAt=0,tick,phase="intro",busy=false,version=0;
 const nodes=[];
 function play(audio){const p=audio.play();if(p)p.catch(()=>{});}
@@ -43,7 +44,9 @@ function select(i){
   nodes[a].classList.add("match");nodes[i].classList.add("match");
   const [x,y]=path[path.length-1];$("points").style.left=((x+.5)*10)+"%";$("points").style.top=((y+.5)*12.5)+"%";$("points").hidden=false;
   board[a]=board[i]=null;pairs++;score();$("message").textContent="配对成功";
-  lastCat=(lastCat+1+Math.floor(Math.random()*(lastCat<0?4:3)))%4;fx("cat"+lastCat);
+  const choices=catSounds.length-(lastCat>=0?1:0);
+  lastCat=(lastCat+1+Math.floor(Math.random()*choices))%catSounds.length;
+  fx(catSounds[lastCat]);
   if(pairs===24){clearInterval(tick);phase="won";}
   setTimeout(()=>{if(token!==version)return;busy=false;paint();$("lines").replaceChildren();$("points").hidden=true;
     if(phase==="won"){finish(true);return;}
@@ -62,7 +65,7 @@ function finish(win){
   $("play").inert=true;$("result").hidden=false;$("again").focus();
   const initialVolume=bgm.volume;let step=0;
   const fade=setInterval(()=>{if(version!==token){clearInterval(fade);return;}bgm.volume=initialVolume*Math.max(0,1-(++step)/8);if(step===8){clearInterval(fade);bgm.pause();}},35);
-  const remaining=win&&soundOn?Math.max(0,(sounds["cat"+lastCat].duration||.85)-sounds["cat"+lastCat].currentTime):0;
+  const remaining=win&&soundOn?Math.max(0,(sounds[catSounds[lastCat]].duration||.85)-sounds[catSounds[lastCat]].currentTime):0;
   setTimeout(()=>{if(version===token)fx(win?"win":"lose");},remaining*1000);
 }
 async function start(){
