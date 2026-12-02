@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const breeds=["british","american","siamese","ragdoll","maine","persian","fold","bengal","sphynx","bobtail"];
 const names=["英国短毛猫","美国短毛猫","暹罗猫","布偶猫","缅因猫","波斯猫","苏格兰折耳猫","孟加拉猫","斯芬克斯猫","日本短尾猫"];
 const bgm=new Audio();bgm.volume=.36;bgm.loop=true;
-const catSounds=["cat0","cat1","cat2","cat3","cat4","cat5"];
+const catSounds=["cat0","cat1","cat2","cat3","cat5"];
 const sounds=Object.fromEntries(["bubble","win","lose",...catSounds].map(k=>[k,new Audio("assets/"+k+".wav")]));
 let musicOn=true,soundOn=true,lastCat=-1,board=[],selected=null,pairs=0,bank=0,endAt=0,tick,phase="intro",busy=false,version=0;
 const nodes=[];

@@ -1,5 +1,5 @@
-《猫猫连连看》六种配对音效
-各处理版分别沿用对应原作许可。连听版按以下顺序收录六段。
+《猫猫连连看》五种配对音效
+各处理版分别沿用对应原作许可。连听版按以下顺序收录五段。
 
 原调：Meow.ogg，Dan Crosby，家猫 Silas。依据原录音测量谐波振幅、相位与基频并重合成，调整音量。
 https://commons.wikimedia.org/wiki/File:Meow.ogg
@@ -13,8 +13,5 @@ https://creativecommons.org/licenses/by-sa/2.5/
 https://commons.wikimedia.org/wiki/File:Felis_silvestris_catus_meows.ogg
 https://creativecommons.org/licenses/by-sa/3.0/
 
-软萌喵：Meow of a pleading cat.oga，Heismark。原录音由作者献给公有领域。节选后分析基频与谐波，重新合成，柔化起音、高频和尾音。
-https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga
-
-撒娇喵呜（一半版）及撒娇喵呜：同样参考 Heismark 的 Meow of a pleading cat.oga，分别重合成长尾短版与带轻哼的双段叫声，并调整游戏音量。
+软萌喵（长尾一半版）、撒娇喵呜：参考 Heismark 的 Meow of a pleading cat.oga（公有领域），分析基频与谐波后分别合成长尾短版和带轻哼的双段叫声，并调整游戏音量。
 https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga
