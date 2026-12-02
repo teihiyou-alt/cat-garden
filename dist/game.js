@@ -10,28 +10,22 @@ const nodes=[];
 function play(audio){const p=audio.play();if(p)p.catch(()=>{});}
 function fx(key){if(!soundOn)return;const a=sounds[key];a.currentTime=0;play(a);}
 function stopFX(){Object.values(sounds).forEach(a=>{a.pause();a.currentTime=0;});}
-function showTitleMusicState(playing){
-  $("titleMusic").textContent=playing?"暂停片头音乐":"播放片头音乐";
-  $("titleMusic").setAttribute("aria-pressed",String(playing));
-}
-async function playTitleMusic(){
-  const token=version;
-  try{await bgm.play();}
-  catch{if(phase==="intro" && token===version)showTitleMusicState(false);return;}
-  if(phase==="intro" && token===version)showTitleMusicState(!bgm.paused);
-}
 function enterTitleMusic(){
   bgm.src="assets/title-music.mp3";
   bgm.volume=.36;
-  showTitleMusicState(false);
-  if(musicOn)playTitleMusic();
+  if(musicOn)play(bgm);
 }
-$("titleMusic").onclick=()=>{
-  musicOn=bgm.paused;
-  $("music").setAttribute("aria-pressed",String(musicOn));
-  if(musicOn)playTitleMusic();
-  else{bgm.pause();showTitleMusicState(false);}
+$("intro").onclick=()=>{
+  if(phase==="intro" && musicOn && bgm.paused)play(bgm);
 };
+const remainingCats=[];
+function chooseCat(){
+  if(!remainingCats.length)remainingCats.push(...catSounds.keys());
+  const choices=remainingCats.filter(cat=>cat!==lastCat);
+  const chosen=choices[Math.floor(Math.random()*choices.length)];
+  remainingCats.splice(remainingCats.indexOf(chosen),1);
+  return chosen;
+}
 function startRoundMusic(){
   const track=Math.floor(Math.random()*3);
   bgm.src="assets/music"+track+".mp3";
@@ -66,8 +60,7 @@ function select(i){
   nodes[a].classList.add("match");nodes[i].classList.add("match");
   const [x,y]=path[path.length-1];$("points").style.left=((x+.5)*10)+"%";$("points").style.top=((y+.5)*12.5)+"%";$("points").hidden=false;
   board[a]=board[i]=null;pairs++;score();$("message").textContent="配对成功";
-  const choices=catSounds.length-(lastCat>=0?1:0);
-  lastCat=(lastCat+1+Math.floor(Math.random()*choices))%catSounds.length;
+  lastCat=chooseCat();
   fx(catSounds[lastCat]);
   if(pairs===24){clearInterval(tick);phase="won";}
   setTimeout(()=>{if(token!==version)return;busy=false;paint();$("lines").replaceChildren();$("points").hidden=true;
@@ -93,6 +86,7 @@ function finish(win){
 async function start(){
   if(!["intro","success","failure"].includes(phase))return;
   const fromHome=phase==="intro";
+  remainingCats.length=0;
   if(phase==="success")bank+=pairs*10;else bank=0;
   version++;phase="dealing";clearInterval(tick);stopFX();board=Rules.fresh();pairs=0;selected=null;busy=false;score();paint();
   $("intro").hidden=true;$("result").hidden=true;$("play").hidden=false;$("play").inert=false;
