@@ -2,15 +2,19 @@
 const $=id=>document.getElementById(id);
 const breeds=["british","american","siamese","ragdoll","maine","persian","fold","bengal","sphynx","bobtail"];
 const names=["英国短毛猫","美国短毛猫","暹罗猫","布偶猫","缅因猫","波斯猫","苏格兰折耳猫","孟加拉猫","斯芬克斯猫","日本短尾猫"];
-const bgm=new Audio();bgm.volume=.36;
+const bgm=new Audio();bgm.volume=.36;bgm.loop=true;
 const sounds=Object.fromEntries(["bubble","win","lose","cat0","cat1","cat2","cat3"].map(k=>[k,new Audio("assets/"+k+".wav")]));
-let musicOn=true,soundOn=true,lastCat=-1,track=0,board=[],selected=null,pairs=0,bank=0,endAt=0,tick,phase="intro",busy=false,version=0;
+let musicOn=true,soundOn=true,lastCat=-1,board=[],selected=null,pairs=0,bank=0,endAt=0,tick,phase="intro",busy=false,version=0;
 const nodes=[];
 function play(audio){const p=audio.play();if(p)p.catch(()=>{});}
 function fx(key){if(!soundOn)return;const a=sounds[key];a.currentTime=0;play(a);}
 function stopFX(){Object.values(sounds).forEach(a=>{a.pause();a.currentTime=0;});}
-function music(){bgm.src="assets/music"+track+".mp3";bgm.volume=.36;if(musicOn)play(bgm);}
-bgm.onended=()=>{if(phase==="play" && musicOn){track=(track+1)%3;music();}};
+function startRoundMusic(){
+  const track=Math.floor(Math.random()*3);
+  bgm.src="assets/music"+track+".mp3";
+  bgm.volume=.36;
+  if(musicOn)play(bgm);
+}
 function timeLeft(){
   const s=Math.max(0,Math.ceil((endAt-performance.now())/1000));
   $("time").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
@@ -66,7 +70,7 @@ function start(){
   if(phase==="success")bank+=pairs*10;else bank=0;
   version++;phase="dealing";clearInterval(tick);stopFX();board=Rules.fresh();pairs=0;selected=null;busy=false;score();paint();
   $("intro").hidden=true;$("result").hidden=true;$("play").hidden=false;$("play").inert=false;
-  $("message").textContent="点选两只同品种的猫";$("time").textContent="03:00";$("time").classList.remove("low");music();
+  $("message").textContent="点选两只同品种的猫";$("time").textContent="03:00";$("time").classList.remove("low");startRoundMusic();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{endAt=performance.now()+180000;phase="play";tick=setInterval(()=>{if(phase==="play" && !timeLeft())finish(false);},100);nodes[0].focus({preventScroll:true});}));
 }
 for(let i=0;i<48;i++){const btn=document.createElement("button");btn.className="tile";const img=new Image();img.alt="";img.draggable=false;btn.append(img);btn.onclick=()=>select(i);$("tiles").append(btn);nodes.push(btn);}
