@@ -10,6 +10,28 @@ const nodes=[];
 function play(audio){const p=audio.play();if(p)p.catch(()=>{});}
 function fx(key){if(!soundOn)return;const a=sounds[key];a.currentTime=0;play(a);}
 function stopFX(){Object.values(sounds).forEach(a=>{a.pause();a.currentTime=0;});}
+function showTitleMusicState(playing){
+  $("titleMusic").textContent=playing?"暂停片头音乐":"播放片头音乐";
+  $("titleMusic").setAttribute("aria-pressed",String(playing));
+}
+async function playTitleMusic(){
+  const token=version;
+  try{await bgm.play();}
+  catch{if(phase==="intro" && token===version)showTitleMusicState(false);return;}
+  if(phase==="intro" && token===version)showTitleMusicState(!bgm.paused);
+}
+function enterTitleMusic(){
+  bgm.src="assets/title-music.mp3";
+  bgm.volume=.36;
+  showTitleMusicState(false);
+  if(musicOn)playTitleMusic();
+}
+$("titleMusic").onclick=()=>{
+  musicOn=bgm.paused;
+  $("music").setAttribute("aria-pressed",String(musicOn));
+  if(musicOn)playTitleMusic();
+  else{bgm.pause();showTitleMusicState(false);}
+};
 function startRoundMusic(){
   const track=Math.floor(Math.random()*3);
   bgm.src="assets/music"+track+".mp3";
@@ -100,8 +122,10 @@ function returnHome(){
   version++;phase="intro";clearInterval(tick);
   stopFX();bgm.pause();
   $("result").hidden=true;$("play").hidden=true;$("intro").hidden=false;
-  $("start").focus();
+  enterTitleMusic();$("start").focus();
 }
 $("home").onclick=returnHome;
 $("again").onclick=start;$("start").onclick=start;
 Promise.all(breeds.map(id=>new Promise(resolve=>{const img=new Image();img.onload=resolve;img.onerror=resolve;img.src="assets/"+id+".png";}))).then(()=>{$("start").disabled=false;$("start").firstChild.textContent="开始游戏";});
+
+enterTitleMusic();
