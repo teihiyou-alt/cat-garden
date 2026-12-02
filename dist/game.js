@@ -5,19 +5,42 @@ const names=["英国短毛猫","美国短毛猫","暹罗猫","布偶猫","缅因
 const bgm=new Audio();bgm.volume=.36;bgm.loop=true;
 const catSounds=["cat0","cat1","cat2","cat3","cat5"];
 const sounds=Object.fromEntries(["bubble","win","lose",...catSounds].map(k=>[k,new Audio("assets/"+k+".wav")]));
-let musicOn=true,soundOn=true,lastCat=-1,board=[],selected=null,pairs=0,bank=0,endAt=0,tick,phase="intro",busy=false,version=0;
+let musicOn=false,soundOn=true,lastCat=-1,board=[],selected=null,pairs=0,bank=0,endAt=0,tick,phase="intro",busy=false,version=0;
 const nodes=[];
 function play(audio){const p=audio.play();if(p)p.catch(()=>{});}
 function fx(key){if(!soundOn)return;const a=sounds[key];a.currentTime=0;play(a);}
 function stopFX(){Object.values(sounds).forEach(a=>{a.pause();a.currentTime=0;});}
-function enterTitleMusic(){
-  bgm.src="assets/title-music.mp3";
-  bgm.volume=.36;
-  if(musicOn)play(bgm);
+let musicRequest=0;
+function displayMusic(on){
+  musicOn=on;
+  for(const id of ["introMusic","music"]){
+    $(id).textContent=on?"♫ ON":"♫ OFF";
+    $(id).setAttribute("aria-pressed",String(on));
+  }
 }
-$("intro").onclick=()=>{
-  if(phase==="intro" && musicOn && bgm.paused)play(bgm);
+async function requestMusic(on){
+  const request=++musicRequest;
+  if(!on){bgm.pause();displayMusic(false);return;}
+  try{
+    await bgm.play();
+    if(request===musicRequest)displayMusic(!bgm.paused);
+  }catch{
+    if(request===musicRequest)displayMusic(false);
+  }
+}
+function changeTrack(src,on){
+  bgm.src=src;
+  bgm.volume=.36;
+  displayMusic(false);
+  requestMusic(on);
+}
+function enterTitleMusic(on){
+  changeTrack("assets/title-music.mp3",on);
+}
+bgm.onpause=()=>{
+  if(bgm.paused && ["intro","dealing","play"].includes(phase))displayMusic(false);
 };
+bgm.onerror=()=>displayMusic(false);
 const remainingCats=[];
 function chooseCat(){
   if(!remainingCats.length)remainingCats.push(...catSounds.keys());
@@ -28,9 +51,7 @@ function chooseCat(){
 }
 function startRoundMusic(){
   const track=Math.floor(Math.random()*3);
-  bgm.src="assets/music"+track+".mp3";
-  bgm.volume=.36;
-  if(musicOn)play(bgm);
+  changeTrack("assets/music"+track+".mp3",musicOn);
 }
 function timeLeft(){
   const s=Math.max(0,Math.ceil((endAt-performance.now())/1000));
@@ -109,17 +130,17 @@ async function start(){
 for(let i=0;i<48;i++){const btn=document.createElement("button");btn.className="tile";const img=new Image();img.alt="";img.draggable=false;btn.append(img);btn.onclick=()=>select(i);$("tiles").append(btn);nodes.push(btn);}
 $("hint").onclick=()=>{if(!ready())return;mark(null);resetHints();const pair=Rules.move(board);if(pair){void nodes[pair[0]].offsetWidth;pair.forEach(i=>nodes[i].classList.add("hinted"));$("message").textContent="试试这两只"+names[board[pair[0]]];}};
 $("shuffle").onclick=()=>{if(!ready())return;mark(null);Rules.redeal(board);paint();$("message").textContent="已重新排列猫牌";};
-$("music").onclick=()=>{musicOn=!musicOn;$("music").setAttribute("aria-pressed",String(musicOn));if(musicOn)play(bgm);else bgm.pause();};
+$("introMusic").onclick=$("music").onclick=()=>requestMusic(!musicOn);
 $("sound").onclick=()=>{soundOn=!soundOn;$("sound").setAttribute("aria-pressed",String(soundOn));if(!soundOn)stopFX();else fx("bubble");};
 function returnHome(){
   if(phase!=="success" && phase!=="failure")return;
   version++;phase="intro";clearInterval(tick);
   stopFX();bgm.pause();
   $("result").hidden=true;$("play").hidden=true;$("intro").hidden=false;
-  enterTitleMusic();$("start").focus();
+  enterTitleMusic(musicOn);$("start").focus();
 }
 $("home").onclick=returnHome;
 $("again").onclick=start;$("start").onclick=start;
 Promise.all(breeds.map(id=>new Promise(resolve=>{const img=new Image();img.onload=resolve;img.onerror=resolve;img.src="assets/"+id+".png";}))).then(()=>{$("start").disabled=false;$("start").firstChild.textContent="开始游戏";});
 
-enterTitleMusic();
+enterTitleMusic(true);
