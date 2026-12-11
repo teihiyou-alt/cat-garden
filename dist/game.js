@@ -6,7 +6,53 @@ const bgm=new Audio();bgm.volume=.36;bgm.loop=true;
 const catSounds=["cat0","cat1","cat2","cat3","cat5"];
 const sounds=Object.fromEntries(["bubble","win","lose",...catSounds].map(k=>[k,new Audio("assets/"+k+".wav")]));
 let musicOn=false,soundOn=true,lastCat=-1,board=[],selected=null,pairs=0,bank=0,endAt=0,tick,phase="intro",busy=false,version=0;
+const levels = {
+  casual: {rows:6, cols:8, hints:Infinity, shuffles:Infinity},
+  advanced: {rows:8, cols:10, hints:2, shuffles:1}
+};
+let difficulty = "casual", hints, shuffles, rules;
 const nodes=[];
+function chooseDifficulty(key) {
+  difficulty = key;
+  for (const id of Object.keys(levels)) $(id).setAttribute("aria-pressed", String(key === id));
+}
+function openMenu() {
+  phase = "menu";
+  $("intro").hidden = true;
+  $("difficulty").hidden = false;
+  $(difficulty).focus();
+}
+function updateTools() {
+  for (const [id, label, count] of [["hint","提示",hints],["shuffle","洗牌",shuffles]]) {
+    $(id).disabled = count === 0;
+    $(id).textContent = Number.isFinite(count) ? label + " · " + count : label;
+  }
+}
+function deal() {
+  const level = levels[difficulty];
+  rules = createRules(level.rows, level.cols);
+  board = rules.fresh();
+  hints = level.hints;
+  shuffles = level.shuffles;
+  updateTools();
+  const tiles = $("tiles");
+  tiles.replaceChildren();
+  nodes.length = 0;
+  tiles.style.gridTemplateColumns = "repeat("+level.cols+",minmax(0,1fr))";
+  tiles.style.gridTemplateRows = "repeat("+level.rows+",minmax(0,1fr))";
+  tiles.style.inset = (100/(level.rows+2))+"% "+(100/(level.cols+2))+"%";
+  $("lines").setAttribute("viewBox", "0 0 "+(level.cols+2)+" "+(level.rows+2));
+  board.forEach((_, i) => {
+    const btn = document.createElement("button");
+    const img = new Image();
+    img.alt = "";
+    img.draggable = false;
+    btn.append(img);
+    btn.onclick = () => select(i);
+    tiles.append(btn);
+    nodes.push(btn);
+  });
+}
 function play(audio){const p=audio.play();if(p)p.catch(()=>{});}
 function fx(key){if(!soundOn)return;const a=sounds[key];a.currentTime=0;play(a);}
 function stopFX(){Object.values(sounds).forEach(a=>{a.pause();a.currentTime=0;});}
@@ -38,7 +84,7 @@ function enterTitleMusic(on){
   changeTrack("assets/title-music.mp3",on);
 }
 bgm.onpause=()=>{
-  if(bgm.paused && ["intro","dealing","play"].includes(phase))displayMusic(false);
+  if(bgm.paused && ["intro","menu","dealing","play"].includes(phase))displayMusic(false);
 };
 bgm.onerror=()=>displayMusic(false);
 const remainingCats=[];
@@ -58,11 +104,11 @@ function timeLeft(){
   $("time").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
   $("time").classList.toggle("low",s<=30);return s;
 }
-function score(){ $("score").textContent=bank+pairs*10;$("pairs").textContent=pairs+" / 24"; }
+function score(){ $("score").textContent=bank+pairs*10;$("pairs").textContent=pairs+" / "+board.length/2; }
 function paint(){
   board.forEach((id,i)=>{
     const btn=nodes[i];btn.className=id==null?"tile gone":"tile";btn.disabled=id==null;btn.setAttribute("aria-pressed","false");
-    if(id!=null){btn.firstChild.src="assets/"+breeds[id]+".png";btn.setAttribute("aria-label",names[id]+"，第"+(Math.floor(i/8)+1)+"行第"+(i%8+1)+"列");}
+    if(id!=null){btn.firstChild.src="assets/"+breeds[id]+".png";btn.setAttribute("aria-label",names[id]+"，第"+(Math.floor(i/levels[difficulty].cols)+1)+"行第"+(i%levels[difficulty].cols+1)+"列");}
   });
 }
 function mark(i){if(selected!==null){nodes[selected].classList.remove("chosen");nodes[selected].setAttribute("aria-pressed","false");}
@@ -70,33 +116,37 @@ function mark(i){if(selected!==null){nodes[selected].classList.remove("chosen");
 function resetHints(){nodes.forEach(n=>n.classList.remove("hinted","blocked"));}
 function select(i){
   if(!ready() || board[i]==null)return;
+  if (!endAt) {
+    endAt = performance.now() + 150000;
+    tick = setInterval(() => { if (phase === "play" && !timeLeft()) finish(false); }, 100);
+  }
   resetHints();fx("bubble");
   if(i===selected){mark(null);$("message").textContent="点选两只同品种的猫";return;}
   if(selected===null || board[selected]!==board[i]){mark(i);$("message").textContent=names[board[i]];return;}
-  const a=selected, path=Rules.route(board,a,i);
+  const a=selected, path=rules.route(board,a,i);
   if(!path){[a,i].forEach(k=>{void nodes[k].offsetWidth;nodes[k].classList.add("blocked");});$("message").textContent="路线被挡住了，试试另一只";return;}
   mark(null);busy=true;const token=version;
   const line=document.createElementNS("http://www.w3.org/2000/svg","polyline");
   line.setAttribute("points",path.map(([x,y])=>(x+.5)+","+(y+.5)).join(" "));$("lines").replaceChildren(line);
   nodes[a].classList.add("match");nodes[i].classList.add("match");
-  const [x,y]=path[path.length-1];$("points").style.left=((x+.5)*10)+"%";$("points").style.top=((y+.5)*12.5)+"%";$("points").hidden=false;
+  const [x,y]=path[path.length-1];$("points").style.left=((x+.5)*100/(levels[difficulty].cols+2))+"%";$("points").style.top=((y+.5)*100/(levels[difficulty].rows+2))+"%";$("points").hidden=false;
   board[a]=board[i]=null;pairs++;score();$("message").textContent="配对成功";
   lastCat=chooseCat();
   fx(catSounds[lastCat]);
-  if(pairs===24){clearInterval(tick);phase="won";}
+  if(pairs===board.length/2){clearInterval(tick);phase="won";}
   setTimeout(()=>{if(token!==version)return;busy=false;paint();$("lines").replaceChildren();$("points").hidden=true;
     if(phase==="won"){finish(true);return;}
-    if(!Rules.move(board)){Rules.redeal(board);paint();$("message").textContent="棋盘已自动洗牌";}else $("message").textContent="点选两只同品种的猫";
+    if(!rules.move(board)){rules.redeal(board);paint();$("message").textContent="棋盘已自动洗牌";}else $("message").textContent="点选两只同品种的猫";
   },350);
 }
-function ready(){if(phase!=="play")return false;if(timeLeft()===0){finish(false);return false;}return !busy;}
+function ready(){if(phase!=="play")return false;if(endAt && timeLeft()===0){finish(false);return false;}return !busy;}
 function finish(win){
   phase=win?"success":"failure";clearInterval(tick);version++;const token=version;busy=false;
   $("lines").replaceChildren();$("points").hidden=true;paint();
   const total=bank+pairs*10;
   $("resultTitle").textContent=win?"猫咪到齐啦！":"时间到啦，本局未通关";
   $("resultArt").src="assets/"+(win?"postcard":"sleepy")+".jpg";$("resultArt").alt=win?"十只猫的庭院合照":"布偶猫趴在窗台上";
-  $("resultDetail").textContent="已配对 "+pairs+" / 24"+(win?"":"，还差 "+(24-pairs)+" 对");
+  $("resultDetail").textContent="已配对 "+pairs+" / "+board.length/2+(win?"":"，还差 "+(board.length/2-pairs)+" 对");
   $("roundScore").textContent=pairs*10;$("totalScore").textContent=total;$("save").hidden=!win;
   $("play").inert=true;$("result").hidden=false;$("again").focus();
   const initialVolume=bgm.volume;let step=0;
@@ -105,13 +155,13 @@ function finish(win){
   setTimeout(()=>{if(version===token)fx(win?"win":"lose");},remaining*1000);
 }
 async function start(){
-  if(!["intro","success","failure"].includes(phase))return;
-  const fromHome=phase==="intro";
+  if(!["menu","success","failure"].includes(phase))return;
+  const fromHome=phase==="menu";
   remainingCats.length=0;
   if(phase==="success")bank+=pairs*10;else bank=0;
-  version++;phase="dealing";clearInterval(tick);stopFX();board=Rules.fresh();pairs=0;selected=null;busy=false;score();paint();
-  $("intro").hidden=true;$("result").hidden=true;$("play").hidden=false;$("play").inert=false;
-  $("message").textContent="点选两只同品种的猫";$("time").textContent="03:00";$("time").classList.remove("low");
+  version++;phase="dealing";clearInterval(tick);stopFX();deal();endAt=0;pairs=0;selected=null;busy=false;score();paint();
+  $("difficulty").hidden=true;$("intro").hidden=true;$("result").hidden=true;$("play").hidden=false;$("play").inert=false;
+  $("message").textContent="点选两只同品种的猫";$("time").textContent="02:30";$("time").classList.remove("low");
   startRoundMusic();
   if(fromHome){
     const tip=$("rulesTip");
@@ -125,11 +175,22 @@ async function start(){
     tip.hidden=true;
     $("tiles").inert=false;$("tools").inert=false;
   }
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{endAt=performance.now()+180000;phase="play";tick=setInterval(()=>{if(phase==="play" && !timeLeft())finish(false);},100);nodes[0].focus({preventScroll:true});}));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{phase="play";nodes[0].focus({preventScroll:true});}));
 }
-for(let i=0;i<48;i++){const btn=document.createElement("button");btn.className="tile";const img=new Image();img.alt="";img.draggable=false;btn.append(img);btn.onclick=()=>select(i);$("tiles").append(btn);nodes.push(btn);}
-$("hint").onclick=()=>{if(!ready())return;mark(null);resetHints();const pair=Rules.move(board);if(pair){void nodes[pair[0]].offsetWidth;pair.forEach(i=>nodes[i].classList.add("hinted"));$("message").textContent="试试这两只"+names[board[pair[0]]];}};
-$("shuffle").onclick=()=>{if(!ready())return;mark(null);Rules.redeal(board);paint();$("message").textContent="已重新排列猫牌";};
+$("hint").onclick=()=>{
+  if (!ready() || hints === 0) return;
+  const pair = rules.move(board);
+  if (!pair) return;
+  mark(null); resetHints(); hints--; updateTools();
+  void nodes[pair[0]].offsetWidth;
+  pair.forEach(i=>nodes[i].classList.add("hinted"));
+  $("message").textContent="试试这两只"+names[board[pair[0]]];
+};
+$("shuffle").onclick=()=>{
+  if (!ready() || shuffles === 0) return;
+  mark(null); rules.redeal(board); paint(); shuffles--; updateTools();
+  $("message").textContent="已重新排列猫牌";
+};
 $("introMusic").onclick=$("music").onclick=()=>requestMusic(!musicOn);
 $("sound").onclick=()=>{soundOn=!soundOn;$("sound").setAttribute("aria-pressed",String(soundOn));if(!soundOn)stopFX();else fx("bubble");};
 function returnHome(){
@@ -140,7 +201,16 @@ function returnHome(){
   enterTitleMusic(musicOn);$("start").focus();
 }
 $("home").onclick=returnHome;
-$("again").onclick=start;$("start").onclick=start;
+$("again").onclick=start;
+$("start").onclick=openMenu;
+$("enter").onclick=start;
+for (const id of Object.keys(levels)) $(id).onclick=()=>chooseDifficulty(id);
+$("backTitle").onclick=()=>{
+  phase="intro";
+  $("difficulty").hidden=true;
+  $("intro").hidden=false;
+  $("start").focus();
+};
 Promise.all(breeds.map(id=>new Promise(resolve=>{const img=new Image();img.onload=resolve;img.onerror=resolve;img.src="assets/"+id+".png";}))).then(()=>{$("start").disabled=false;$("start").firstChild.textContent="开始游戏";});
 
 enterTitleMusic(true);

@@ -1,6 +1,5 @@
 "use strict";
-const Rules = (() => {
-  const rows=6, cols=8;
+function createRules(rows=6, cols=8) {
   const position=i=>[i%cols+1, Math.floor(i/cols)+1];
   function route(board, a, b, ignoreBreed=false) {
     if(a===b || board[a]==null || board[b]==null || (!ignoreBreed && board[a]!==board[b])) return null;
@@ -48,8 +47,13 @@ const Rules = (() => {
   }
   function fresh(){
     const ids=shuffle(Array.from({length:10},(_,i)=>i));
-    const board=ids.flatMap((id,i)=>Array(i<4?6:4).fill(id));redeal(board);return board;
+    const pairs = rows * cols / 2;
+    const board = ids.flatMap((id, i) =>
+      Array(2 * (Math.floor(pairs / ids.length) + Number(i < pairs % ids.length))).fill(id)
+    );
+    redeal(board);
+    return board;
   }
   return {fresh,route,move,redeal};
-})();
-if(typeof module!=="undefined")module.exports=Rules;
+}
+if(typeof module!=="undefined")module.exports=createRules;

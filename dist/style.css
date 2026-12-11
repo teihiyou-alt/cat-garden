@@ -29,3 +29,38 @@
 #introMusic{position:absolute;top:68%;left:42%;transform:translateX(-50%);min-height:40px;padding:5px 16px;border-radius:30px;border:1px solid #b7a980;background:#fff7dd;color:#4b492e;box-shadow:0 2px 0 #c9b995;font-family:inherit;font-size:.95rem;font-weight:600}
 #introMusic[aria-pressed=true]{background:#edf2da;color:#40512c}
 nav #music[aria-pressed=false]{text-decoration:none}
+
+/* The approved illustration supplies the frame and miniature boards. Real
+   controls overlay its labels so the selection works with touch and keyboard. */
+#difficulty{position:relative;width:min(100%,1100px,calc((100svh - 62px)*1.3333));aspect-ratio:4/3;background:#faf0da url("assets/difficulty.jpg") center/100% 100%;border-radius:16px;box-shadow:0 10px 45px #54462b30;container-type:inline-size}
+.sr,.choice strong,.choice span,.menuAction span,.modeTabs span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#difficulty button{position:absolute;border:0;background:transparent}
+.modeTabs button{left:50%;top:21.3%;width:21%;height:7.6%;background:#f7ecd7!important;border-radius:0 99px 99px 0!important;color:#8a785b;font:bold 2.05cqw "Songti SC",serif;cursor:default}
+.choice{top:31.4%;height:47.4%;width:33.7%;border-radius:2.8cqw}
+#casual{left:15.6%}#advanced{left:50.6%}
+.choice[aria-pressed=true]{box-shadow:inset 0 0 0 .34cqw #72834c}
+.choice::before{content:"";position:absolute;left:32.8%;top:5.3%;width:7.8%;aspect-ratio:1;border:.30cqw solid #bf9e70;background:#f9f1df;border-radius:50%}
+.choice[aria-pressed=true]::before{border-color:#72834c;background:radial-gradient(circle,#72834c 0 45%,#f8f6e4 48%)}
+#advanced::before{left:29.8%}
+#casual[aria-pressed=false]{box-shadow:inset 0 0 0 .4cqw #cfb385}
+.menuAction{top:81.5%;height:9%;border-radius:100px}
+#backTitle{left:23.3%;width:23%}#enter{left:49.5%;width:27.1%}
+#tools button:disabled{cursor:default;opacity:.5}
+@media(max-width:600px) and (orientation:portrait){
+  #difficulty{width:100%;background-size:auto 100%;aspect-ratio:auto;min-height:500px;padding:22px 14px;background-image:linear-gradient(#fff3dfe6,#fff3dff2),url("assets/difficulty.jpg");text-align:center}
+  #difficulty h1,.modeTabs span,.choice strong,.choice span,.menuAction span{position:static;clip-path:none;width:auto;height:auto;display:block}
+  #difficulty h1{font:700 2rem "Songti SC",serif;color:#604126;margin:5px 0 16px}
+  #difficulty button{position:static}
+  .modeTabs,.choices{display:flex;justify-content:center;gap:8px}
+  .modeTabs{align-items:center;margin:0 auto 22px;font-size:1rem}
+  .modeTabs span,.modeTabs button{padding:8px 12px;width:auto;height:auto;border-radius:30px!important}
+  .modeTabs span{background:#71854d;color:#fff8dc}.modeTabs button{font-size:.9rem}
+  #difficulty .choice{position:relative;left:auto;top:auto;width:48%;height:205px;border:1px solid #cbb283;border-radius:16px;background:#fff8e8;padding:8px 4px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+  .choice::before{display:none}.choice::after{content:"";position:absolute;top:28%;left:5%;width:90%;height:48%;background-image:url("assets/difficulty.jpg");background-size:345% 370%;background-position:25.4% 55%;border-radius:8px}
+  #advanced::after{background-position:73.7% 55%}
+  #difficulty .choice[aria-pressed=true]{background:#f1f3dc;box-shadow:inset 0 0 0 2px #72834c}
+  #difficulty .choice[aria-pressed=false]{box-shadow:none}
+  .choice strong{font:700 1.5rem "Songti SC",serif}.choice span{font-size:.82rem}
+  #difficulty .menuAction{width:auto;height:auto;padding:10px 16px;margin:28px 3px 0;border:1px solid #b49a68;background:#fff7e6}
+  #difficulty #enter{background:#73874d;color:#fff8dc}
+}
