@@ -11,6 +11,7 @@ const levels = {
   advanced: {rows:8, cols:10, hints:2, shuffles:1}
 };
 let difficulty = "casual", hints, shuffles, rules;
+const roundSeconds = 120;
 const nodes=[];
 function chooseDifficulty(key) {
   difficulty = key;
@@ -99,10 +100,14 @@ function startRoundMusic(){
   const track=Math.floor(Math.random()*3);
   changeTrack("assets/music"+track+".mp3",musicOn);
 }
-function timeLeft(){
-  const s=Math.max(0,Math.ceil((endAt-performance.now())/1000));
+function displayTime(s){
   $("time").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
-  $("time").classList.toggle("low",s<=30);return s;
+  $("time").classList.toggle("low",s<=30);
+}
+function timeLeft(){
+  const seconds = Math.max(0, Math.ceil((endAt-performance.now())/1000));
+  displayTime(seconds);
+  return seconds;
 }
 function score(){ $("score").textContent=bank+pairs*10;$("pairs").textContent=pairs+" / "+board.length/2; }
 function paint(){
@@ -117,7 +122,7 @@ function resetHints(){nodes.forEach(n=>n.classList.remove("hinted","blocked"));}
 function select(i){
   if(!ready() || board[i]==null)return;
   if (!endAt) {
-    endAt = performance.now() + 150000;
+    endAt = performance.now() + roundSeconds * 1000;
     tick = setInterval(() => { if (phase === "play" && !timeLeft()) finish(false); }, 100);
   }
   resetHints();fx("bubble");
@@ -161,7 +166,7 @@ async function start(){
   if(phase==="success")bank+=pairs*10;else bank=0;
   version++;phase="dealing";clearInterval(tick);stopFX();deal();endAt=0;pairs=0;selected=null;busy=false;score();paint();
   $("difficulty").hidden=true;$("intro").hidden=true;$("result").hidden=true;$("play").hidden=false;$("play").inert=false;
-  $("message").textContent="点选两只同品种的猫";$("time").textContent="02:30";$("time").classList.remove("low");
+  $("message").textContent="点选两只同品种的猫";displayTime(roundSeconds);
   startRoundMusic();
   if(fromHome){
     const tip=$("rulesTip");
