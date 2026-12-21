@@ -19,6 +19,22 @@
     const hit = document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
     check(r.width>0 && r.height>0 && el.contains(hit), 'blocked: '+(el.id||el.ariaLabel));
   }
+  async function checkTitleRotation() {
+    // Include short landscape viewports with the browser toolbars expanded.
+    for (const [w,h] of [[390,844],[844,390],[844,296],[667,276],[568,260],[390,844]]) {
+      await resize(w,h);
+      const start=$('start'), music=$('introMusic');
+      const button=start.getBoundingClientRect(), audio=music.getBoundingClientRect();
+      const text=document.createRange();
+      text.selectNodeContents(start);
+      const label=text.getBoundingClientRect();
+      check(label.width>0 && label.left>=button.left && label.right<=button.right &&
+        label.top>=button.top && label.bottom<=button.bottom,'start label overflow '+w+'x'+h);
+      check(button.bottom<audio.top && audio.bottom<=h,'title controls overlap '+w+'x'+h);
+      checkHit(start);
+      checkHit(music);
+    }
+  }
   function checkBoard(w,h) {
     const tall = h>=w;
     const skin = getComputedStyle($('play')).backgroundImage;
@@ -156,6 +172,7 @@
     Math.random = () => ((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/2**32);
     soundOn=false;
     requestMusic(false);
+    await checkTitleRotation();
     for (const level of ['advanced','casual']) {
       check(phase==='intro' && !$('start').disabled,'start');
       $('start').click();

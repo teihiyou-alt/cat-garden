@@ -12,6 +12,14 @@ nav,.actions,.scores{justify-content:center;gap:9px}nav button,.actions>*{border
 #introMusic[aria-pressed=true]{background:#edf2da;color:#40512c}
 nav #music[aria-pressed=false]{text-decoration:none}
 
+/* The 4:3 title shrinks with the available height in a phone's landscape
+   viewport. Keep the label proportional to the artwork, even with toolbars. */
+@media (orientation:landscape) and (max-height:580px) {
+  #intro {width:min(100%,calc((100svh - 64px)*1.333))}
+  #intro .cover {container-type:inline-size;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  #start {font-size:min(4vw,5.6cqw);line-height:1.1;white-space:nowrap;padding:0}
+}
+
 /* Both layouts use the approved artwork and the same button hit areas. */
 .sr,.choice strong,.choice span,.menuAction span,.modeTabs span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #difficulty button{position:absolute;border:0;background:transparent}
