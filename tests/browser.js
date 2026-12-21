@@ -9,7 +9,9 @@
     frameElement.width = w;
     frameElement.height = h;
     frameElement.getBoundingClientRect();
-    await wait(50);
+    // Allow the resize handler and its scheduled Canvas layout to run.
+    if (document.hidden) await wait(50); // Offscreen WebKit suspends animation frames.
+    else await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     check(innerWidth===w && innerHeight===h, 'frame size');
   }
   function checkHit(el) {
