@@ -22,6 +22,31 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check release files, cache keys and game rules
+        run: |
+          node scripts/release.cjs --tracked
+          node --test tests/*.cjs
+      - name: Test both garden layouts and Canvas before uploading
+        run: |
+          set -eu
+          root="$(mktemp -d)"
+          mkdir "$root/tests"
+          cp -R dist "$root/"
+          cp tests/browser.html tests/browser.js "$root/tests/"
+          python3 -m http.server 8174 --bind 127.0.0.1 --directory "$root" > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          url=http://127.0.0.1:8174/tests/browser.html
+          curl --fail --retry 5 --retry-connrefused -sS "$url" -o /dev/null
+          timeout 90 google-chrome --headless --disable-gpu --window-size=2048,1440 \
+            --virtual-time-budget=30000 --dump-dom "$url" > "$RUNNER_TEMP/browser.html"
+          grep -F '<pre id="status">PASS</pre>' "$RUNNER_TEMP/browser.html" || {
+            cat "$RUNNER_TEMP/browser.html"
+            exit 1
+          }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

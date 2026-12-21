@@ -12,88 +12,118 @@ nav,.actions,.scores{justify-content:center;gap:9px}nav button,.actions>*{border
 #introMusic[aria-pressed=true]{background:#edf2da;color:#40512c}
 nav #music[aria-pressed=false]{text-decoration:none}
 
-/* The approved illustration supplies the frame and miniature boards. Real
-   controls overlay its labels so the selection works with touch and keyboard. */
-#difficulty{position:relative;width:min(100%,1100px,calc((100svh - 62px)*1.3333));aspect-ratio:4/3;background:#faf0da url("assets/difficulty.jpg") center/100% 100%;border-radius:16px;box-shadow:0 10px 45px #54462b30;container-type:inline-size}
+/* Both layouts use the approved artwork and the same button hit areas. */
 .sr,.choice strong,.choice span,.menuAction span,.modeTabs span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #difficulty button{position:absolute;border:0;background:transparent}
-.modeTabs button{left:50%;top:21.3%;width:21%;height:7.6%;background:#f7ecd7!important;border-radius:0 99px 99px 0!important;color:#8a785b;font:bold 2.05cqw "Songti SC",serif;cursor:default}
-.choice{top:31.4%;height:47.4%;width:33.7%;border-radius:2.8cqw}
-#casual{left:15.6%}#advanced{left:50.6%}
-.choice[aria-pressed=true]{box-shadow:inset 0 0 0 .34cqw #72834c}
-.choice::before{content:"";position:absolute;left:32.8%;top:5.3%;width:7.8%;aspect-ratio:1;border:.30cqw solid #bf9e70;background:#f9f1df;border-radius:50%}
-.choice[aria-pressed=true]::before{border-color:#72834c;background:radial-gradient(circle,#72834c 0 45%,#f8f6e4 48%)}
-#advanced::before{left:29.8%}
-#casual[aria-pressed=false]{box-shadow:inset 0 0 0 .4cqw #cfb385}
-.menuAction{top:81.5%;height:9%;border-radius:100px}
-#backTitle{left:23.3%;width:23%}#enter{left:49.5%;width:27.1%}
+.modeTabs button{cursor:default}
 #tools button:disabled{cursor:default;opacity:.5}
-@media(max-width:600px) and (orientation:portrait){
-  #difficulty{width:100%;background-size:auto 100%;aspect-ratio:auto;min-height:500px;padding:22px 14px;background-image:linear-gradient(#fff3dfe6,#fff3dff2),url("assets/difficulty.jpg");text-align:center}
-  #difficulty h1,.modeTabs span,.choice strong,.choice span,.menuAction span{position:static;clip-path:none;width:auto;height:auto;display:block}
-  #difficulty h1{font:700 2rem "Songti SC",serif;color:#604126;margin:5px 0 16px}
-  #difficulty button{position:static}
-  .modeTabs,.choices{display:flex;justify-content:center;gap:8px}
-  .modeTabs{align-items:center;margin:0 auto 22px;font-size:1rem}
-  .modeTabs span,.modeTabs button{padding:8px 12px;width:auto;height:auto;border-radius:30px!important}
-  .modeTabs span{background:#71854d;color:#fff8dc}.modeTabs button{font-size:.9rem}
-  #difficulty .choice{position:relative;left:auto;top:auto;width:48%;height:205px;border:1px solid #cbb283;border-radius:16px;background:#fff8e8;padding:8px 4px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
-  .choice::before{display:none}.choice::after{content:"";position:absolute;top:28%;left:5%;width:90%;height:48%;background-image:url("assets/difficulty.jpg");background-size:345% 370%;background-position:25.4% 55%;border-radius:8px}
-  #advanced::after{background-position:73.7% 55%}
-  #difficulty .choice[aria-pressed=true]{background:#f1f3dc;box-shadow:inset 0 0 0 2px #72834c}
-  #difficulty .choice[aria-pressed=false]{box-shadow:none}
-  .choice strong{font:700 1.5rem "Songti SC",serif}.choice span{font-size:.82rem}
-  #difficulty .menuAction{width:auto;height:auto;padding:10px 16px;margin:28px 3px 0;border:1px solid #b49a68;background:#fff7e6}
-  #difficulty #enter{background:#73874d;color:#fff8dc}
+#difficulty {
+  --art:url("assets/menu-wide.webp?v=712a4028c725");
+  position:fixed;inset:0;isolation:isolate;
+  width:100%;height:100vh;height:100dvh;aspect-ratio:auto;
+  container-type:size;display:grid;place-items:center;
+  grid-template:minmax(0,1fr)/minmax(0,1fr);
+  padding:var(--top) var(--right) var(--bottom) var(--left);
+  background:#faefd6;border-radius:0;box-shadow:none;overflow:hidden;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+#difficulty::before {
+  content:"";position:absolute;inset:-20px;pointer-events:none;
+  background:var(--art) center/cover no-repeat;filter:blur(16px);
+}
+#difficulty .menuArt {
+  display:block;position:relative;
+  width:clamp(100cqw,216.78cqh,109cqw);
+  max-width:237cqh;height:min(100cqh,56.25cqw);
+  background:var(--art) center/100% 100% no-repeat;
+  container-type:size;
+}
+#difficulty .modeTabs button {
+  color:transparent;
+  left:49.55%;top:16.3%;width:22.5%;height:9%;
+}
+#difficulty .choice {
+  top:27%;width:27.2%;height:48.3%;border-radius:2cqw;
+  appearance:none;box-shadow:none;padding:0;
+}
+#difficulty #casual {left:22.2%;--dot-x:38%}
+#difficulty #advanced {left:50.6%;--dot-x:37.1%}
+#difficulty .mini {display:block;position:absolute;pointer-events:none;border-radius:3%;}
+#difficulty #casual .mini {left:11.7%;top:20.85%;width:78.3%;height:53.1%}
+#difficulty #advanced .mini {left:10.75%;top:19.1%;width:80.5%;height:56.65%}
+/* The original default selection is part of the artwork. Only override
+   the two rings and borders when the user chooses advanced. */
+#difficulty #casual[aria-pressed=false] {box-shadow:0 0 0 .27cqw #d6a356,inset 0 0 0 .25cqw #d6a356}
+#difficulty #advanced[aria-pressed=true] {box-shadow:0 0 0 .23cqw #527533,inset 0 0 0 .22cqw #527533}
+#difficulty #casual[aria-pressed=false]::before,
+#difficulty #advanced[aria-pressed=true]::before {
+  content:"";position:absolute;left:var(--dot-x);top:9%;
+  width:9.4%;height:11.1%;transform:translate(-50%,-50%);
+  box-sizing:border-box;border:.26cqw solid #c69b65;border-radius:50%;
+  background:#fff6e4;box-shadow:0 0 0 .08cqw #fff6e4;
+}
+#difficulty #advanced[aria-pressed=true]::before {
+  border-color:#527533;
+  background:radial-gradient(closest-side,#527533 65%,#fffbed 68%);
+}
+#difficulty .menuAction {
+  top:78.1%;height:13.9%;padding:0;
+  border-radius:999px;touch-action:manipulation;
+}
+#difficulty #backTitle {left:23.1%;width:25.1%}
+#difficulty #enter {left:50%;width:27.2%}
+#difficulty .menuAction::after {
+  content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%);
+  height:max(100%,44px);border-radius:inherit;
+}
+#difficulty :is(.choice,.menuAction):active {background:#75411616}
+#difficulty button:focus-visible {outline:3px dashed #754116;outline-offset:1px}
+body:has(#difficulty:not([hidden])) footer {visibility:hidden}
+@media (orientation:portrait) {
+  #difficulty {--art:url("assets/menu-tall.webp?v=cadfa97284f8")}
+  #difficulty .menuArt {
+    width:min(100cqw,57cqh);
+    max-width:none;height:min(112cqh, max(100cqh,216.67cqw));
+    max-height:230cqw;
+  }
+  #difficulty .modeTabs button {left:49.5%;top:21.25%;width:42%;height:5%}
+  #difficulty .choice {width:84.5%;height:19.45%;border-radius:4.3cqw}
+  #difficulty #casual {left:7.8%;top:27.75%;--dot-x:80.3%}
+  #difficulty #advanced {left:7.8%;top:48.85%;--dot-x:80.3%}
+  #difficulty #casual .mini {left:7.3%;top:18.85%;width:51.5%;height:65.9%}
+  #difficulty #advanced .mini {left:7.2%;top:16.95%;width:51.6%;height:73.6%}
+  #difficulty #casual[aria-pressed=false] {box-shadow:0 0 0 .42cqw #d6a356,inset 0 0 0 .42cqw #d6a356}
+  #difficulty #advanced[aria-pressed=true] {box-shadow:0 0 0 .34cqw #527533,inset 0 0 0 .34cqw #527533}
+  #difficulty #casual[aria-pressed=false]::before,
+  #difficulty #advanced[aria-pressed=true]::before {
+    top:23%;width:7.55%;height:15%;border-width:.61cqw;
+  }
+  #difficulty .menuAction {top:70.8%;height:5.75%}
+  #difficulty #backTitle {left:8%;width:39%}
+  #difficulty #enter {left:49.2%;width:43%}
 }
 
-
-/* Only the board uses the responsive stage. The footer keeps its own row,
-   and the original results dialog remains relative to the entire window. */
+/* The stage is fixed only during play. The title and results keep their original layout. */
 #stage {display:contents}
 body.playing {min-height:0}
-.playing main {
-  grid-template:minmax(0,1fr) / minmax(0,1fr);
-  min-height:0;
-  height:calc(100svh - 35px);
-  height:calc(100dvh - 35px - var(--bottom));
-  padding:max(4px,var(--top)) max(4px,var(--right)) 5px max(4px,var(--left));
-}
+.playing main {height:100dvh;min-height:0;padding:0}
 .playing #stage {
   display:grid; width:100%; height:100%; place-items:center;
   grid-template:minmax(0,1fr) / minmax(0,1fr);
   container-type:size;
 }
-.playing footer {padding-bottom:calc(10px + var(--bottom))}
-#play {
-  min-height:0;min-width:0;isolation:isolate;
-  width:min(100%,1050px,calc((100svh - 150px)*1.455));
-  width:min(100%,1050px,calc((100cqh - 95px)*1.455));
-}
-.mat {
-  position:relative;aspect-ratio:1448/995;border-radius:12px;
-  background:#fbefd1 var(--garden) center/100% 100% no-repeat;
-  box-shadow:0 6px 24px #54462b25;
-}
-.mat header {
-  position:absolute;left:0;right:0;top:12.6%;
-  justify-content:center;align-items:center;pointer-events:none;
-}
+#play {min-height:0;min-width:0;isolation:isolate}
+.mat header {pointer-events:none}
 .heading {margin:0;display:none}
-.stats {
-  justify-content:center;white-space:nowrap;
-  padding:3px 8px;background:#fff4ddec;border:1px solid #8f8457;border-radius:18px;
-}
-.stats div {padding:0 10px;text-align:center;font-size:.85rem;color:#574c30}
-.stats div+div {border-left:1px solid #a98d5655}
-.stats b {display:inline;margin-left:5px;font-size:1rem;color:#3e442e;font-variant-numeric:tabular-nums}
-.stats #time.low {color:#ad580f}
-#message {text-align:center;min-height:28px;margin:14px 0 4px;font-size:.94rem;color:#566342}
+.stats {justify-content:center;white-space:nowrap}
+.stats div {text-align:center}
+.stats b {font-variant-numeric:tabular-nums}
+#message {text-align:center}
 #tools button {white-space:nowrap}
-#tools #fullscreen {display:grid;place-items:center;width:44px;min-height:44px;padding:0;opacity:1}
+#tools #fullscreen {display:grid;place-items:center}
 #fullscreen svg {width:20px;height:20px;stroke:currentColor;stroke-width:2.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #rulesTip.closing {opacity:0;transition:opacity .32s ease-out}
-#board {position:absolute;inset:17.65% 9.1% 1.9%;isolation:isolate}
+#board {position:absolute;isolation:isolate}
 #surface,#tiles {position:absolute;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #surface {inset:0;display:block;width:100%;height:100%;pointer-events:none}
 #tiles {display:grid;-webkit-touch-callout:none}
@@ -103,121 +133,175 @@ body.playing {min-height:0}
 }
 .tile:disabled {visibility:hidden}
 .tile:focus-visible {outline:3px dashed #274f67;outline-offset:-5px}
-/* Keep the illustrated desktop frame and title. Only the interactive area
-   changes its aspect and position on narrow or short screens. */
 :root {
   --top:env(safe-area-inset-top,0px);
   --right:env(safe-area-inset-right,0px);
   --bottom:env(safe-area-inset-bottom,0px);
   --left:env(safe-area-inset-left,0px);
-  --garden:url("assets/board-garden.jpg");
 }
-/* Use one complete courtyard illustration behind the playfield. The
-   transparent Canvas and its hit grid share the original green inset. */
-#play:is(.portrait,.compact,.side) {
-  display:grid;height:100%;width:100%;align-items:stretch;
+/* The garden plates have empty playfields and label wells. The controls,
+   counters and feedback remain native elements, independent of the artwork. */
+.playing #stage.garden {
+  position:fixed;inset:0;overflow:hidden;
+  height:100vh;height:100dvh;
+  padding:var(--top) var(--right) var(--bottom) var(--left);
+  font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;
+  color:#502806;
+  --plate:url("assets/garden-wide.webp?v=365a928b04a7");
+}
+.playing #stage.garden:has(.portrait) {--plate:url("assets/garden-tall.webp?v=f46147694d8f")}
+/* Only the outside gutters of unusual aspect ratios or notched displays
+   show this soft extension. No interactive element is placed in a gutter. */
+.playing #stage.garden::before {
+  content:"";position:absolute;inset:-24px;pointer-events:none;
+  background:var(--plate) center/100% 100% no-repeat;filter:blur(16px);
+}
+.playing footer {
+  position:fixed;bottom:var(--bottom);left:var(--left);right:var(--right);
+  padding:0;pointer-events:none;font:bold clamp(11px,3.05vh,16px)/1.6 "Songti SC",serif;
+}
+.playing footer a {
+  pointer-events:auto;color:#532900;text-shadow:0 0 4px #fff5dc,0 0 5px #fff;
+}
+.playing:has(.portrait) footer {
+  bottom:calc(var(--bottom) + clamp(2px, (100dvh - var(--top) - var(--bottom) - 185vw) / 2, 10dvh));
+  font-size:clamp(11px,3.5vw,17px);
+}
+#play:is(.portrait,.side) {
+  position:relative;grid-area:1/1;container-type:size;
+  background:var(--plate) center/100% 100% no-repeat;
   -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  --ink:#512802;
 }
-:is(.portrait,.compact,.side) .mat {display:contents}
-:is(.portrait,.compact,.side) .mat header {position:static;flex-direction:column;gap:6px;grid-area:info}
-#play:is(.portrait,.compact,.side)::before {
-  content:"";grid-area:field;pointer-events:none;
-  background:#fbefd1 var(--garden) center/100% 100% no-repeat;
-  border-radius:12px;box-shadow:0 6px 24px #54462b25;
+.garden .mat {display:contents}
+.garden .mat header {position:absolute;inset:0;display:block}
+.garden .stats {
+  display:grid;position:absolute;align-items:stretch;
+  padding:0;border:0;background:none;line-height:1.08;
 }
-:is(.portrait,.compact,.side) #board {
-  position:relative;grid-area:field;min-width:0;min-height:0;
-  inset:12.2% auto auto 8.6%;width:82.8%;height:85.8%;
+.garden .stats div {
+  color:var(--ink);padding:0;border:0;display:grid;justify-items:center;
+  align-content:center;font-weight:700;gap:.17em;
 }
-/* The source is 1448 × 995. Keep the lettering, branches and lantern at
-   their native proportions and extend the field vertically in portrait. */
-#play.portrait {container-type:inline-size}
-#play.portrait::before {
-  background-image:none;
-  border-image:var(--garden) 470 0 240 fill / 32.459cqw 0 16.575cqw stretch;
-  clip-path:inset(0 round 12px);
+.garden .stats b {
+  display:block;margin:0;color:#3a4407;line-height:1;
+  font-family:"Avenir Next",system-ui,sans-serif;font-weight:700;
 }
-.portrait #board {
-  inset:auto;width:auto;height:auto;
-  margin:8.5% 8.6% 1.5%;
+.garden .stats #time.low {color:#ad430e}
+.garden #board,.garden #tools,.garden #message {position:absolute;margin:0}
+.garden #message {
+  color:var(--ink);font-weight:700;min-height:0;
+  display:grid;place-items:center;text-wrap:balance;line-height:1.1;
+  text-shadow:0 0 5px #fff9e6,0 0 3px #fff8e9;
 }
-:is(.portrait,.compact,.side) #tools {grid-area:actions}
-:is(.portrait,.compact,.side) #message {grid-area:status;align-self:center;margin:0}
-:is(.portrait,.compact,.side) .stats div {font-size:13px}
-:is(.portrait,.compact,.side) .stats b {display:block;margin:2px 0 0;font-size:19px}
-#play:is(.portrait,.compact) {
-  width:min(100%,calc((100cqh - 142px) * .79),800px);
-  min-width:min(100%,360px);
-  max-height:calc(100cqw * 1.34 + 183px);
-  grid-template:"info" auto "field" minmax(0,1fr) "status" 34px "actions" 48px / 100%;
+.garden #tools {
+  display:grid;justify-items:stretch;align-items:stretch;
+  justify-content:stretch;gap:0;
 }
-:is(.portrait,.compact) .mat header {padding-bottom:8px}
-:is(.portrait,.compact) .stats {width:98%;padding:6px 0;border-radius:16px}
-:is(.portrait,.compact) .stats div {flex:1;padding:0 3px}
-:is(.portrait,.compact) #message {padding:0;min-height:0;font-size:14px}
-:is(.portrait,.compact) #tools {gap:clamp(3px,1vw,9px)}
-:is(.portrait,.compact) #tools button {
-  flex:1 1 0%;min-height:44px;padding:0 1px;min-width:0;letter-spacing:-.02em;
-  font-size:clamp(12px,3.6vw,16px);
+.garden #tools i {display:none}
+.garden #tools button {
+  --line:#b87315;
+  display:flex;align-items:center;justify-content:center;gap:.24em;
+  appearance:none;min-height:0;min-width:0;padding:0;
+  border-radius:100vmax;border:1px solid var(--line);
+  font-family:inherit;font-weight:700;font-size:inherit;line-height:1;
+  background:linear-gradient(#fffdf1,#fff1cc 65%,#ffe4ac);
+  color:var(--ink);text-shadow:0 1px #fff9;
+  box-shadow:0 0 0 1px #fff8e8,inset 0 0 0 .09em #fff9e4,
+             0 .11em 0 #bc7b1d,0 .23em .24em #72380567;
+  opacity:1;text-decoration:none;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
-:is(.portrait,.compact) #tools #fullscreen {flex:none}
-@media(max-height:610px) {
-  :is(.portrait,.compact) .mat header {gap:3px;padding-bottom:4px}
-  :is(.portrait,.compact) .stats {padding:4px 0}
-  :is(.portrait,.compact) .stats div {font-size:12px}
-  :is(.portrait,.compact) .stats b {font-size:16px}
-  #play:is(.portrait,.compact) {grid-template-rows:auto minmax(0,1fr) 25px 47px}
+.garden #tools :is(#hint,#shuffle) {
+  color:#fffdf3;text-shadow:0 .05em .08em #273704b0;
+  background:linear-gradient(168deg,#859542,#647b19 48%,#4d6206);
 }
+.garden #tools button:active:not(:disabled) {transform:translateY(1px);filter:brightness(.93)}
+.garden #tools button:disabled {filter:saturate(.2);opacity:.8}
+.garden #tools #sound[aria-pressed=false] {text-decoration:line-through;color:#835e39}
+.garden #tools #fullscreen {
+  width:auto;min-height:0;aspect-ratio:1;justify-self:center;font-size:inherit;
+}
+.garden #fullscreen svg {width:1.24em;height:1.24em;stroke-width:2.4}
+.garden #sound span {display:none}
+.garden :is(#sound,#hint,#shuffle)::before {
+  content:"";width:1.13em;height:1.13em;background:currentColor;
+  -webkit-mask:var(--symbol) center/contain no-repeat;
+  mask:var(--symbol) center/contain no-repeat;
+}
+.garden #hint {--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' stroke-linecap='round' fill='none'%3E%3Cpath d='M9 16C9 13 5 13 5 8a7 7 0 1 1 14 0c0 5-4 5-4 8zM9 19h6m-5 3h4'/%3E%3C/svg%3E")}
+.garden #shuffle {--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8'%3E%3Cpath d='M1 18h5L16 6h6m-5-4 4 4-4 4M1 6h5l4 4m4 4 3 4h5m-5-4 4 4-4 4'/%3E%3C/svg%3E")}
+.garden #sound {--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M2 9h4l5-5v16l-5-5H2zM15 8q4 4 0 8m3-11q7 7 0 14'/%3E%3C/svg%3E")}
 
-/* Short landscape screens get two side rails so all height goes to the board. */
+/* Reference frame 1846 x 852. In a shorter viewport only the decorative
+   left and right margins may run beyond the safe viewport. */
 #play.side {
-  --rail:clamp(85px,15cqw,164px);
-  max-width:calc(139cqh + var(--rail) * 2 + 14px);
-  grid-template:"info field actions" minmax(0,1fr) "status field actions" auto / var(--rail) minmax(0,1fr) var(--rail);
-  gap:0 6px;
+  width:min(262cqh, max(min(100vw,110cqw), min(216.67cqh,106cqw)));
+  left:clamp(-1.75cqw, (100vw - 216.67cqh) * .29, 0px);
+  height:min(100cqh,62cqw);
 }
-.side .mat header {gap:clamp(6px,2cqh,14px);justify-content:center}
-.side .stats {flex-direction:column;gap:0;width:94%;max-width:146px;border-radius:16px;padding:0 6px}
-.side .stats div {width:100%;padding:clamp(4px,2.2cqh,18px) 0}
-.side .stats div+div {border:0;border-top:1px solid #bd9c6966}
-.side .stats b {font-size:clamp(15px,5cqh,24px)}
+.side #board {inset:12.65% 24.55% 8.25%}
+.side .stats {
+  left:8.75%;width:13.8%;top:22.1%;height:46%;
+  grid-template-rows:repeat(3,1fr);font-size:min(1.83cqw,4.2cqh);
+}
+.side .stats div {font-size:inherit}
+.side .stats b {font-size:min(2.78cqw,6.3cqh)}
+/* The old capsule is painted into the wide plate. Cover just that area
+   with plaster from the same wall; leave the artwork itself unchanged. */
+#play.side::before {
+  content:"";position:absolute;pointer-events:none;
+  left:4.15%;top:71.5%;width:19.65%;height:14.9%;
+  background:var(--plate) 86.65% 22.7% / 880% 1220% no-repeat;
+  mask-image:linear-gradient(to right,transparent,#000 6% 98%,transparent),
+             linear-gradient(transparent,#000 9% 89%,transparent);
+  mask-composite:intersect;
+}
 .side #message {
-  height:clamp(58px,19cqh,100px);min-height:0;
-  font-size:clamp(12px,1.6cqw,16px);line-height:1.4;text-wrap:balance;padding:0 2px;overflow-wrap:anywhere;
+  inset:72.9% 76.45% 16.8% 5%;
+  display:flex;justify-content:center;gap:.1em;
+  font-size:min(1.49cqw,3.65cqh);pointer-events:none;
 }
+/* Use the same two osmanthus sprigs as the portrait message. */
+.side #message::before,.side #message::after {
+  content:"";flex:0 0 1.5em;height:.82em;
+  background:url("assets/garden-tall.webp?v=f46147694d8f") 23.2% 78.96% / 860% 3859% no-repeat;
+  mask-image:radial-gradient(ellipse 54% 54%,black 68%,transparent);
+}
+.side #message::after {background-position-x:77.4%}
 .side #tools {
-  display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;
-  gap:clamp(4px,2.3cqh,18px) 2px;
+  left:77.75%;width:13.85%;top:49.6%;height:min(87%,max(63.5%,254px));
+  transform:translateY(-50%);
+  grid-template-rows:repeat(4,minmax(0,1fr)) minmax(0,1.14fr);row-gap:2.6%;
+  font-size:min(2.22cqw,5.05cqh);
 }
-.side #tools button {font-size:clamp(14px,2cqw,18px);width:95%;min-width:0;padding:0 2px}
-.side #tools button:not(#fullscreen) {grid-column:1/-1;min-height:clamp(44px,12cqh,56px)}
-.side #tools #fullscreen {width:100%;max-width:50px;min-width:0}
-@media(max-height:310px) {
-  .side .stats div {font-size:11px}
-  .side .stats div {padding:3px 0}
-  .side #tools {gap:3px}
-  .side #tools button:nth-child(n) {min-height:min(44px,17cqh)}
-  .side #message {font-size:11px;height:47px}
-}
+.side #tools #fullscreen {height:100%}
+.side.limited #tools :is(#hint,#shuffle) {font-size:.87em;word-spacing:-.16em}
 
-:is(.portrait,.compact) #message,.side #message {text-shadow:0 0 5px #fff9df,0 0 3px #fff9df}
-#play.compact {width:100%;max-width:calc(134cqh - 144px)}
-#play.compact .stats {max-width:450px}
-@media(max-height:555px) {
-  :is(.portrait,.compact) .stats {border-radius:20px;padding:5px 0}
-  :is(.portrait,.compact) .stats b {display:inline;margin-left:.24em;font-size:14px}
-  :is(.portrait,.compact) #tools button {font-size:12px}
+/* Reference frame 828 x 1899. Crop sky and paving before scaling the UI. */
+#play.portrait {
+  width:min(100cqw,64cqh);height:min(229.35cqw,115.5cqh);
 }
-@media(max-width:360px) {
-  .portrait .stats div {padding:0 1px}
+.portrait #board {inset:26.3% 11.1% 24.8%}
+.portrait .stats {
+  left:7%;width:86%;top:14.3%;height:5.94%;grid-template-columns:repeat(3,1fr);
 }
+.portrait .stats div {font-size:min(3.62cqw,1.94cqh)}
+.portrait .stats b {font-size:min(5.56cqw,2.92cqh)}
+.portrait #message {
+  inset:76.1% 17.5% 19.8%;
+  font-size:min(3.65cqw,1.95cqh);
+}
+.portrait #tools {
+  --tool-height:max(44px,4.45cqh);
+  top:80.4%;height:var(--tool-height);left:4.35%;width:91.3%;
+  grid-template-columns:1.16fr 1.16fr 1fr 1fr var(--tool-height);gap:1.4%;
+  font-size:min(3.92cqw,2.34cqh);
+}
+.portrait #tools #fullscreen {height:100%}
+.portrait.limited #tools :is(#hint,#shuffle) {font-size:.85em;word-spacing:-.22em}
 
-:is(.portrait,.compact,.side) #tools i {display:none}
-:is(.portrait,.compact,.side) #tools {padding-bottom:3px}
-:is(.portrait,.compact,.side) #tools button { -webkit-tap-highlight-color:transparent }
-@container (max-height:265px) {
-  .side .stats div {padding:2px 0;font-size:11px}
-  .side #tools {gap:3px}
-  .side #tools button:not(#fullscreen),.side #tools #fullscreen {min-height:min(44px,17cqh)}
-  .side #message {height:40px;font-size:11px}
+/* Keep the credits clear of the tool row in a short split-screen window. */
+@container (max-height:470px) {
+  #play.portrait {top:-3%;width:min(100cqw, max(64cqh,310px))}
 }

@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Cat Garden regression tests</title>
+<pre id="status">Running…</pre>
+<script>
+  // Run inside the real page, without adding test hooks to the release.
+  const frame = document.createElement('iframe');
+  frame.width = 390;
+  frame.height = 844;
+  frame.onload = () => {
+    const doc = frame.contentDocument;
+    const probe = doc.createElement('script');
+    probe.src = new URL('browser.js',location.href).href;
+    doc.body.append(probe);
+  };
+  frame.src = '../dist/index.html';
+  document.body.append(frame);
+</script>

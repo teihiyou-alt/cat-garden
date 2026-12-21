@@ -4,7 +4,7 @@ const breeds=["british","american","siamese","ragdoll","maine","persian","fold",
 const names=["英国短毛猫","美国短毛猫","暹罗猫","布偶猫","缅因猫","波斯猫","苏格兰折耳猫","孟加拉猫","斯芬克斯猫","日本短尾猫"];
 const bgm=new Audio();bgm.volume=.36;bgm.loop=true;
 const catSounds=["cat0","cat1","cat2","cat3","cat5"];
-const sounds=Object.fromEntries(["bubble","win","lose",...catSounds].map(k=>[k,new Audio("assets/"+k+".wav")]));
+const sounds=Object.fromEntries(["bubble","win","lose",...catSounds].map(k=>[k,new Audio(assetURLs[k+".wav"])]));
 let musicOn=false,soundOn=true,lastCat=-1,board=[],selected=null,pairs=0,bank=0,endAt=0,tick,phase="intro",version=0;
 const levels = {
   casual: {rows:6, cols:8, hints:Infinity, shuffles:Infinity},
@@ -16,24 +16,27 @@ const nodes=[];
 const portraits = breeds.map(() => new Image());
 const view = createBoardView($("surface"), $("tiles"), portraits, names);
 
+// The menu and the board use the same viewport query, including in fullscreen.
+const portraitMode = matchMedia("(orientation: portrait)");
 function layoutGame(mount=false) {
-  if ($("play").hidden) return;
-  const main = $("stage");
-  const style = getComputedStyle(main);
-  const width = main.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-  const height = main.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-  const portrait = height >= width;
-  const compact = !portrait && width < 1.42 * height && height < 590;
-  const side = !portrait && !compact && (height < 590 || (height < 780 && width > height * 1.72));
-  $("play").classList.toggle("compact", compact);
-  $("play").classList.toggle("portrait", portrait);
-  $("play").classList.toggle("side", side);
+  const play = $("play");
+  if (play.hidden) return;
+  play.classList.toggle("limited", difficulty === "advanced");
+  play.classList.toggle("portrait", portraitMode.matches);
+  play.classList.toggle("side", !portraitMode.matches);
   if (mount) view.mount(board,levels[difficulty],nodes);
   else view.resize();
 }
 let layoutFrame;
 function scheduleLayout() {
-  if ($("play").hidden || layoutFrame) return;
+  if ($("play").hidden) return;
+  // WebKit may suspend animation frames while a view is offscreen.
+  // Keep the hit grid in sync if the device rotates during that interval.
+  if (document.hidden) {
+    layoutGame();
+    return;
+  }
+  if (layoutFrame) return;
   layoutFrame = requestAnimationFrame(() => { layoutFrame=0; layoutGame(); });
 }
 window.addEventListener("resize",scheduleLayout);
@@ -47,7 +50,41 @@ function chooseDifficulty(key) {
   difficulty = key;
   for (const id of Object.keys(levels)) $(id).setAttribute("aria-pressed", String(key === id));
 }
+// Render once so rotating the phone keeps both examples in place.
+function drawMenuPreviews() {
+  if ($("difficulty").querySelector("canvas").width !== 0) return;
+  const size = 72;
+  const sprites = portraits.map((img,id) => tileSprite(size,img,names[id]));
+  for (const [key,{rows,cols}] of Object.entries(levels)) {
+    const preview = $(key).querySelector("canvas");
+    preview.width = cols * size;
+    preview.height = rows * size;
+    const ctx = preview.getContext("2d");
+    ctx.fillStyle = "#abac73";
+    ctx.fillRect(0,0,preview.width,preview.height);
+    if (key === "advanced") {
+      // Use a separate real deal. A repeating ten-breed pattern would
+      // line up with the ten columns and duplicate entire rows.
+      const sample = createRules(rows,cols).fresh();
+      sample.forEach((id,i) => {
+        ctx.drawImage(sprites[id],(i%cols)*size,Math.floor(i/cols)*size);
+      });
+      continue;
+    }
+    // Keep the original casual illustration.
+    const order = [6,1,3,0,9,5,4,2,7,8];
+    const half = rows * cols / 2;
+    for (let i=0; i<half; i++) {
+      // Coprime strides permute the two halves of the 48-tile sample.
+      const tile = sprites[order[i % order.length]];
+      for (const slot of [(i*7)%half, half+(i*13+3)%half]) {
+        ctx.drawImage(tile,(slot%cols)*size,Math.floor(slot/cols)*size);
+      }
+    }
+  }
+}
 function openMenu() {
+  drawMenuPreviews();
   phase = "menu";
   $("intro").hidden = true;
   $("difficulty").hidden = false;
@@ -129,7 +166,7 @@ function changeTrack(src,on){
   requestMusic(on);
 }
 function enterTitleMusic(on){
-  changeTrack("assets/title-music.mp3",on);
+  changeTrack(assetURLs["title-music.mp3"],on);
 }
 bgm.onpause=()=>{
   if(bgm.paused && ["intro","menu","dealing","play"].includes(phase))displayMusic(false);
@@ -145,11 +182,12 @@ function chooseCat(){
 }
 function startRoundMusic(){
   const track=Math.floor(Math.random()*3);
-  changeTrack("assets/music"+track+".mp3",musicOn);
+  changeTrack(assetURLs["music"+track+".mp3"],musicOn);
 }
 function displayTime(s){
-  $("time").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
-  $("time").classList.toggle("low",s<=30);
+  const clock=$("time"), value=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  if(clock.textContent!==value)clock.textContent=value;
+  clock.classList.toggle("low",s<=30);
 }
 function timeLeft(){
   const seconds = Math.max(0, Math.ceil((endAt-performance.now())/1000));
@@ -248,6 +286,7 @@ function screenChanged() {
   scheduleLayout();
 }
 function screenUnavailable() {
+  scheduleLayout();
   $("message").textContent="无法全屏，可转动手机横屏玩";
 }
 $("fullscreen").onclick=async () => {
@@ -259,6 +298,8 @@ $("fullscreen").onclick=async () => {
       const request = root.requestFullscreen || root.webkitRequestFullscreen;
       if (!request) return screenUnavailable();
       await request.call(root);
+      // A prefixed request may return void before its change event.
+      if (!isFullscreen()) return;
     }
     screenChanged();
   } catch { screenUnavailable(); }
@@ -274,7 +315,7 @@ function finish(win){
   view.sync();
   const total=bank+pairs*10;
   $("resultTitle").textContent=win?"猫咪到齐啦！":"时间到啦，本局未通关";
-  $("resultArt").src="assets/"+(win?"postcard":"sleepy")+".jpg";$("resultArt").alt=win?"十只猫的庭院合照":"布偶猫趴在窗台上";
+  $("resultArt").src=assetURLs[win?"postcard.jpg":"sleepy.jpg"];$("resultArt").alt=win?"十只猫的庭院合照":"布偶猫趴在窗台上";
   $("resultDetail").textContent="已配对 "+pairs+" / "+board.length/2+(win?"":"，还差 "+(board.length/2-pairs)+" 对");
   $("roundScore").textContent=pairs*10;$("totalScore").textContent=total;$("save").hidden=!win;
   $("play").inert=true;$("result").hidden=false;$("again").focus();
@@ -323,8 +364,10 @@ $("hint").onclick=()=>{
 $("shuffle").onclick=()=>{
   if (!ready() || shuffles === 0) return;
   rules.redeal(board);
+  clearTimeout(feedbackTimer);
+  selected=null;
   view.reset();
-  mark(null);
+  view.sync();
   shuffles--;
   updateTools();
   $("message").textContent="已重新排列猫牌";
@@ -353,7 +396,7 @@ $("backTitle").onclick=()=>{
 Promise.all(portraits.map((img,i) => new Promise(resolve => {
   img.onload=resolve;
   img.onerror=resolve;
-  img.src="assets/"+breeds[i]+".png";
+  img.src=assetURLs[breeds[i]+".png"];
 }))).then(()=>{
   $("start").disabled=false;
   $("start").firstChild.textContent="开始游戏";

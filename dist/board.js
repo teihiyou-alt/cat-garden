@@ -85,25 +85,30 @@ function createBoardView(canvas, grid, images, labels) {
   let layout, cards, level, buttons, sprites = [], spriteSize;
   let effects = [], frame = 0, active = null, hints = [], wrong = [];
   let startHint = 0, startWrong = 0, startPick = 0;
-  let w, h;
+  let w, h, scale, vertical, previousDamage;
 
   function mount(data, config, nodes) {
     cards = data;
     level = config;
     buttons = nodes;
     reset();
+    layout = null;
     resize();
   }
   function resize() {
     if (!cards || !canvas.clientWidth || !canvas.clientHeight) return;
     const bounds = canvas.getBoundingClientRect();
+    const ratio = Math.min(2, Math.max(bounds.width < 650 ? 2 : 1, window.devicePixelRatio || 1));
+    const portrait = grid.closest(".portrait") !== null;
+    if (layout && bounds.width === w && bounds.height === h && scale === ratio && vertical === portrait) return;
     w = bounds.width;
     h = bounds.height;
-    const ratio = Math.min(2, Math.max(w < 650 ? 2 : 1, window.devicePixelRatio || 1));
+    scale = ratio;
+    vertical = portrait;
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
     ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
-    layout = boardLayout(w, h, level.rows, level.cols, grid.closest(".portrait") !== null);
+    layout = boardLayout(w, h, level.rows, level.cols, vertical);
     const {cell, across, down, left, top} = layout;
     const size = Math.ceil(cell * ratio);
     if (size !== spriteSize) {
@@ -121,15 +126,18 @@ function createBoardView(canvas, grid, images, labels) {
     });
     sync();
   }
+  function syncButton(i) {
+    const button = buttons[i], [x, y] = layout.slot(i);
+    const empty = cards[i] == null, pressed = String(active === i);
+    const label = empty ? "空位" :
+      labels[cards[i]] + "，第" + (y+1) + "行第" + (x+1) + "列" + (hints.includes(i) ? "，提示" : "");
+    if (button.disabled !== empty) button.disabled = empty;
+    if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+    if (button.getAttribute("aria-label") !== label) button.setAttribute("aria-label", label);
+  }
   function sync() {
-    buttons.forEach((button, i) => {
-      const [x, y] = layout.slot(i);
-      button.disabled = cards[i] == null;
-      button.setAttribute("aria-pressed", String(active === i));
-      button.setAttribute("aria-label", button.disabled ? "空位" :
-        labels[cards[i]] + "，第" + (y+1) + "行第" + (x+1) + "列" + (hints.includes(i) ? "，提示" : ""));
-    });
-    draw();
+    buttons.forEach((_, i) => syncButton(i));
+    draw(true);
   }
 
   function tile(i, id, emphasis, zoom = 1, dx = 0) {
@@ -225,16 +233,57 @@ function createBoardView(canvas, grid, images, labels) {
     ctx.restore();
   }
 
-  function draw() {
+  // Keep separated picks and individual route segments independent. Round
+  // outwards in device pixels to avoid seams on fractional-size boards.
+  function damage() {
+    const regions = [], sx = canvas.width / w, sy = canvas.height / h;
+    function include([x,y], [ex,ey] = [x,y], padding = layout.cell) {
+      regions.push({
+        left: Math.floor((Math.min(x,ex)-padding)*sx)/sx,
+        top: Math.floor((Math.min(y,ey)-padding)*sy)/sy,
+        right: Math.ceil((Math.max(x,ex)+padding)*sx)/sx,
+        bottom: Math.ceil((Math.max(y,ey)+padding)*sy)/sy
+      });
+    }
+    if (active !== null) include(layout.center(active));
+    for (const i of hints) include(layout.center(i));
+    for (const i of wrong) include(layout.center(i));
+    for (const effect of effects) {
+      const path = effect.path.map(layout.point);
+      for (let i=1; i<path.length; i++) include(path[i-1],path[i]);
+      // The petals and score extend beyond the end of the line.
+      const end = layout.center(effect.b);
+      include(end, end, Math.max(24, layout.cell * 1.4));
+    }
+    return regions;
+  }
+  function draw(full = false) {
     if (!layout) return;
     const now = performance.now();
     const motion = !reduce.matches;
-    ctx.clearRect(0,0,w,h);
     const shake = motion && now-startWrong < 190 ? Math.sin((now-startWrong)*.085)*layout.cell*.044 : 0;
     const pulse = motion && now-startHint < 1800 ? 1 - .06*Math.sin((now-startHint)*Math.PI/450)**2 : 1;
     if (now-startWrong > 270) wrong = [];
+    effects = effects.filter(f => now-f.time < (motion ? 570 : 300));
+    const current = damage();
+    const regions = full ? null : previousDamage.concat(current);
+    previousDamage = current;
+    if (regions) {
+      if (!regions.length) return;
+      // A single nonzero clip unions overlaps. Paint each tile and effect
+      // only once, including where the previous frame needs to be erased.
+      ctx.save();
+      ctx.beginPath();
+      for (const r of regions) ctx.rect(r.left, r.top, r.right-r.left, r.bottom-r.top);
+      ctx.clip();
+    }
+    ctx.clearRect(0, 0, w, h);
+    const half = layout.cell / 2 + 1;
     cards.forEach((id,i) => {
       if (id == null) return;
+      const [x,y] = layout.center(i);
+      if (regions && !regions.some(r => x+half >= r.left && x-half <= r.right &&
+          y+half >= r.top && y-half <= r.bottom)) return;
       if (wrong.includes(i)) tile(i,id,"wrong",1,shake);
       else if (hints.includes(i)) tile(i,id,"hint",pulse);
       else if (i === active) {
@@ -242,8 +291,8 @@ function createBoardView(canvas, grid, images, labels) {
         tile(i,id,"pick",motion ? 1-.06*Math.sin(age*Math.PI) : 1);
       } else tile(i,id);
     });
-    effects = effects.filter(f => now-f.time < (motion ? 570 : 300));
     for (const f of effects) matchEffect(f,now-f.time);
+    if (regions) ctx.restore();
     if (!frame && (effects.length || wrong.length || (motion &&
       ((hints.length && now-startHint<1800) || (active!==null && now-startPick<140))))) {
       frame = requestAnimationFrame(() => { frame=0; draw(); });
@@ -260,20 +309,24 @@ function createBoardView(canvas, grid, images, labels) {
   return {
     mount, resize, sync, reset,
     highlight(index, suggested=[], blocked=[]) {
+      const changed = new Set([active, index, ...hints, ...suggested]);
       if (active !== index) startPick = performance.now();
       active = index;
       hints = suggested;
       wrong = blocked;
       if (hints.length) startHint = performance.now();
       if (wrong.length) startWrong = performance.now();
-      sync();
+      for (const i of changed) if (i !== null) syncButton(i);
+      draw();
     },
     match(a,b,id,path) {
       active = null;
       hints = [];
       wrong = [];
       effects.push({a,b,id,path,time:performance.now()});
-      sync();
+      syncButton(a);
+      syncButton(b);
+      draw();
     }
   };
 }

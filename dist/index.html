@@ -1,16 +1,18 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f8efd6"><title>猫猫连连看 · 午后庭院</title><link rel="stylesheet" href="style.css"></head><body>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f8efd6"><title>猫猫连连看 · 午后庭院</title><link rel="stylesheet" href="style.css?v=413079c9a93c"></head><body>
 <main>
-<section id="intro" aria-label="游戏片头"><div class="cover"><img src="assets/title.jpg" alt="猫猫连连看，午后庭院里的窗台布偶猫"><button id="start" aria-label="开始游戏" disabled><span>准备中…</span></button><button id="introMusic" type="button" aria-label="背景音乐" aria-pressed="false">♫ OFF</button></div></section>
+<section id="intro" aria-label="游戏片头"><div class="cover"><img src="assets/title.jpg?v=07f344d0cdbe" alt="猫猫连连看，午后庭院里的窗台布偶猫"><button id="start" aria-label="开始游戏" disabled><span>准备中…</span></button><button id="introMusic" type="button" aria-label="背景音乐" aria-pressed="false">♫ OFF</button></div></section>
 <section id="difficulty" aria-labelledby="difficultyTitle" hidden>
+<div class="menuArt">
 <h1 id="difficultyTitle" class="sr">选择玩法</h1>
 <div class="modeTabs"><span>经典配对</span><button disabled title="后续开放">挑战闯关 · 待开放</button></div>
 <div class="choices" role="group" aria-label="经典配对难度">
-<button class="choice" id="casual" aria-pressed="true"><strong>悠闲</strong><span>提示和洗牌不限次数</span></button>
-<button class="choice" id="advanced" aria-pressed="false"><strong>进阶</strong><span>提示 2 次 · 洗牌 1 次</span></button></div>
+<button class="choice" id="casual" aria-pressed="true"><canvas width="0" class="mini" aria-hidden="true"></canvas><strong>悠闲</strong><span>提示和洗牌不限次数</span></button>
+<button class="choice" id="advanced" aria-pressed="false"><canvas width="0" class="mini" aria-hidden="true"></canvas><strong>进阶</strong><span>提示 2 次 · 洗牌 1 次</span></button></div>
 <button id="backTitle" class="menuAction"><span>返回主界面</span></button>
 <button id="enter" class="menuAction"><span>进入庭院</span></button>
+</div>
 </section>
-<div id="stage">
+<div id="stage" class="garden">
 <section id="play" aria-label="猫猫连连看" hidden>
   <div class="mat">
     <header>
@@ -33,12 +35,12 @@
   <nav id="tools" aria-label="游戏工具">
     <button id="hint">提示</button><button id="shuffle">洗牌</button><i></i>
     <button id="music" aria-label="背景音乐" aria-pressed="false">♫ OFF</button>
-    <button id="sound" aria-pressed="true">♪ 音效</button>
+    <button id="sound" aria-pressed="true"><span>♪ </span>音效</button>
     <button id="fullscreen" title="全屏" aria-label="全屏" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg>
     </button>
   </nav>
 </section>
 </div>
-<section id="result" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden><div class="card"><img id="resultArt" alt=""><h2 id="resultTitle"></h2><p id="resultDetail"></p><div class="scores"><span>本局得分 <b id="roundScore"></b></span><span>累计得分 <b id="totalScore"></b></span></div><div class="actions"><a id="save" href="assets/postcard.jpg" download="猫咪到齐啦-庭院合照.jpg">保存合照</a><button id="again">再来一局</button><button id="home">返回主界面</button></div></div></section>
-</main><footer><a href="assets/credits.txt" target="_blank" rel="noopener">音效素材鸣谢</a></footer><script src="rules.js"></script><script src="board.js"></script><script src="game.js"></script></body></html>
+<section id="result" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden><div class="card"><img id="resultArt" alt=""><h2 id="resultTitle"></h2><p id="resultDetail"></p><div class="scores"><span>本局得分 <b id="roundScore"></b></span><span>累计得分 <b id="totalScore"></b></span></div><div class="actions"><a id="save" href="assets/postcard.jpg?v=0af9e24208fb" download="猫咪到齐啦-庭院合照.jpg">保存合照</a><button id="again">再来一局</button><button id="home">返回主界面</button></div></div></section>
+</main><footer><a href="assets/credits.txt?v=145f9af4d506" target="_blank" rel="noopener">音效素材鸣谢</a></footer><script src="rules.js?v=2c8fb4f44172"></script><script src="board.js?v=b25da5cf68fe"></script><script src="assets.js?v=df44b7a1f632"></script><script src="game.js?v=9826f9773d05"></script></body></html>
